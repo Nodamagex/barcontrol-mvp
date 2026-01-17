@@ -89,18 +89,32 @@ app.use((err, req, res, next) => {
 // INICIAR SERVIDOR
 // ============================================
 
-app.listen(PORT, () => {
-    console.log(`
+const initDatabase = require('./scripts/initDatabase');
+
+const startServer = async () => {
+    try {
+        // Inicializar base de datos automáticamente
+        await initDatabase();
+        
+        app.listen(PORT, () => {
+            console.log(`
 ╔═══════════════════════════════════════════════════╗
 ║                                                   ║
 ║   🍺 BarControl API v1.0.0                        ║
 ║   Sistema de Gestión Integral para Bares          ║
 ║                                                   ║
-║   Servidor corriendo en: http://localhost:${PORT}    ║
+║   Servidor corriendo en puerto: ${PORT}              ║
 ║   Entorno: ${process.env.NODE_ENV || 'development'}                          ║
 ║                                                   ║
 ╚═══════════════════════════════════════════════════╝
-    `);
-});
+            `);
+        });
+    } catch (error) {
+        console.error('❌ Error iniciando servidor:', error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
 
 module.exports = app;
