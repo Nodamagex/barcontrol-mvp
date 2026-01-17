@@ -53,35 +53,25 @@ if (process.env.NODE_ENV !== 'test') {
 // API Routes
 app.use('/api', routes);
 
-// Ruta raíz
-app.get('/', (req, res) => {
-    res.json({
-        name: 'BarControl API',
-        version: '1.0.0',
-        description: 'Sistema de Gestión Integral para Bares',
-        endpoints: {
-            health: '/api/health',
-            auth: '/api/auth',
-            mesas: '/api/mesas',
-            pedidos: '/api/pedidos',
-            cuentas: '/api/cuentas',
-            inventario: '/api/inventario',
-            cierres: '/api/cierres',
-            usuarios: '/api/usuarios'
-        }
-    });
-});
-
 // ============================================
-// MANEJO DE ERRORES
+// SERVIR FRONTEND (Producción)
 // ============================================
+const frontendPath = path.join(__dirname, '..', '..', 'frontend-dist');
 
-// 404 - Ruta no encontrada
-app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        message: `Ruta no encontrada: ${req.method} ${req.originalUrl}`
-    });
+// Servir archivos estáticos del frontend
+app.use(express.static(frontendPath));
+
+// Todas las rutas que no sean /api van al frontend (SPA)
+app.get('*', (req, res) => {
+    // Si es una ruta de API que no existe, devolver 404 JSON
+    if (req.path.startsWith('/api')) {
+        return res.status(404).json({
+            success: false,
+            message: `Ruta no encontrada: ${req.method} ${req.originalUrl}`
+        });
+    }
+    // Si no, servir el index.html del frontend
+    res.sendFile(path.join(frontendPath, 'index.html'));
 });
 
 // Error handler global
